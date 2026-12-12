@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte Itauguá - Mapa Vecinal</title>
+    <script>
+        const u = ["https:", "", "unpkg" + ".com", "leaflet@1.9.4", "dist", ""].join("/");
+        document.write('<link rel="stylesheet" href="' + u + 'leaflet.css" />');
+        document.write('<script src="' + u + 'leaflet.js"><\/script>');
+    </script>
+    <style>
+        body { margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        #map { height: 100vh; width: 100vw; }
+        .header-bar {
+            position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+            z-index: 1000; background: white; padding: 10px 20px; border-radius: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); text-align: center; width: 85%; max-width: 400px;
+        }
+        .header-bar h1 { margin: 0; font-size: 16px; color: #1e293b; }
+        .header-bar p { margin: 4px 0 0; font-size: 12px; color: #64748b; }
+        .popup-form input, .popup-form select, .popup-form textarea {
+            width: 100%; margin-bottom: 8px; padding: 6px; box-sizing: border-box;
+            border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;
+        }
+        .btn {
+            width: 100%; padding: 8px; border: none; border-radius: 6px;
+            color: white; font-weight: bold; cursor: pointer; font-size: 13px;
+        }
+        .btn-guardar { background-color: #ef4444; }
+        .btn-resolver { background-color: #22c55e; margin-top: 8px; }
+        .badge {
+            display: inline-block; padding: 2px 8px; border-radius: 12px;
+            font-size: 11px; font-weight: bold; color: white; margin-bottom: 5px;
+        }
+        .pendiente { background-color: #ef4444; }
+        .resuelto { background-color: #22c55e; }
+    </style>
+</head>
+<body>
+
+<div class="header-bar">
+    <h1>📍 Reporte Itauguá (En Vivo)</h1>
+    <p>Toca cualquier punto del mapa para reportar un problema</p>
+</div>
+
+<div id="map"></div>
+
+<script type="module">
+    const fb = ["https:", "", "www" + ".gstatic.com", "firebasejs", "10.12.2", ""].join("/");
+    const { initializeApp } = await import(fb + "firebase-app.js");
+    const { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, serverTimestamp } = await import(fb + "firebase-firestore.js");
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyB8bynfa-xYcrHo846_mM6M3lk6HhAsRsU",
+        authDomain: ["reporte-itaugua", "firebaseapp", "com"].join("."),
+        projectId: "reporte-itaugua",
+        storageBucket: ["reporte-itaugua", "firebasestorage", "app"].join("."),
+        messagingSenderId: "936987722519",
+        appId: "1:936987722519:web:82def4510f18c97c91ad52",
+        measurementId: "G-12N6BYQLZL"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const reportesRef = collection(db, "reportes");
+
+    const map = L.map('map', { zoomControl: false }).setView([-25.3926, -57.3542], 14);
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    const tileUrl = ["https:", "", "{s}.tile.openstreetmap" + ".org", "{z}", "{x}", "{y}.png"].join("/");
+    L.tileLayer(tileUrl, {
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    let marcadores = {};
+
+    onSnapshot(reportesRef, (snapshot) => {
+        Object.values(marcadores).forEach(m => map.removeLayer(m));
+        marcadores = {};
+
+        snapshot.forEach((documento) => {
+            const rep = documento.data();
+            const id = documento.id;
+            const color = rep.estado === 'Pendiente' ? '#ef4444' : '#22c55e';
+            
+            const icono = L.divIcon({
+                className: 'custom-pin',
+                html: `<div style="background:${color}; width:18px; height:18px; border-radius:50%; border:3px solid white; box-shadow:0 2px 5px rgba(0,0,0,0.4);"></div>`,
+                iconSize: [24, 24]
+            });
+
+            const marcador = L.marker([rep.lat, rep.lng], { icon: icono }).addTo(map);
+            
+            let botonAccion = rep.estado === 'Pendiente' 
+                ? `<button class="btn btn-resolver" onclick="marcarResuelto('${id}')">✅ Ya se solucionó</button>`
+                : `<small style="color:#16a34a;">✔ Solucionado por ${rep.resueltoPor}</small>`;
+
+            marcador.bindPopup(`
+                <div style="min-width: 180px;">
+                    <span class="badge ${rep.estado.toLowerCase()}">${rep.estado}</span>
+                    <h3 style="margin:4px 0; font-size:14px;">${rep.tipo}</h3>
+                    <p style="margin:4px 0; font-size:12px; color:#334155;">${rep.descripcion}</p>
+                    <small style="color:#64748b;">Reportado por: ${rep.autor}</small><br>
+                    ${botonAccion}
+                </div>
+            `);
+            marcadores[id] = marcador;
+        });
+    });
+
+    map.on('click', function(e) {
+        const lat = e.latlng.lat;
+        const lng = e.latlng.lng;
+
+        const formularioHTML = `
+            <div class="popup-form" style="min-width: 200px;">
+                <h3 style="margin:0 0 8px; font-size:14px;">Nuevo Reporte</h3>
+                <select id="tipo">
+                    <option value="⚡ Sin luz / Corte ANDE">⚡ Sin luz / Corte ANDE</option>
+                    <option value="💧 Sin agua / Caño roto">💧 Sin agua / Caño roto</option>
+                    <option value="🌳 Árbol o cable caído">🌳 Árbol o cable caído</option>
+                    <option value="🚧 Calle bloqueada / Bache">🚧 Calle bloqueada / Bache</option>
+                    <option value="♻️ Basural / Espacio público">♻️ Basural / Espacio público</option>
+                </select>
+                <textarea id="desc" rows="2" placeholder="Describe brevemente el problema..."></textarea>
+                <input type="text" id="autor" placeholder="Tu nombre o barrio">
+                <button class="btn btn-guardar" onclick="crearReporte(${lat}, ${lng})">Publicar Reporte</button>
+            </div>
+        `;
+
+        L.popup().setLatLng(e.latlng).setContent(formularioHTML).openOn(map);
+    });
+
+    window.crearReporte = async function(lat, lng) {
+        const tipo = document.getElementById('tipo').value;
+        const descripcion = document.getElementById('desc').value || 'Sin detalles adicionales';
+        const autor = document.getElementById('autor').value || 'Vecino anónimo';
+
+        map.closePopup();
+        try {
+            await addDoc(reportesRef, {
+                lat, lng, tipo, descripcion, autor,
+                estado: 'Pendiente',
+                resueltoPor: '',
+                fecha: serverTimestamp()
+            });
+        } catch (error) {
+            alert("Error al guardar: revisa tus reglas de Firestore.");
+        }
+    };
+
+    window.marcarResuelto = async function(id) {
+        const nombre = prompt("Ingresa tu nombre para confirmar que ya se solucionó:");
+        if (nombre) {
+            const docRef = doc(db, "reportes", id);
+            await updateDoc(docRef, {
+                estado: 'Resuelto',
+                resueltoPor: nombre
+            });
+        }
+    };
+</script>
+</body>
+</html>
