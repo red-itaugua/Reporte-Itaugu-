@@ -2,49 +2,113 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reporte Itauguá - Mapa Vecinal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Reporte Itauguá - Mapa Comunitario</title>
+    <link href="https://googleapis.com" rel="stylesheet">
     <script>
         const u = ["https:", "", "unpkg" + ".com", "leaflet@1.9.4", "dist", ""].join("/");
         document.write('<link rel="stylesheet" href="' + u + 'leaflet.css" />');
         document.write('<script src="' + u + 'leaflet.js"><\/script>');
     </script>
     <style>
-        body { margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-        #map { height: 100vh; width: 100vw; }
-        .header-bar {
-            position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
-            z-index: 1000; background: white; padding: 10px 20px; border-radius: 30px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15); text-align: center; width: 85%; max-width: 400px;
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden; }
+        #map { height: 100vh; width: 100vw; z-index: 1; }
+
+        /* Tarjeta superior estilo cristal */
+        .top-card {
+            position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+            z-index: 1000; width: 92%; max-width: 420px;
+            background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            padding: 14px 18px; border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); border: 1px solid rgba(255,255,255,0.6);
         }
-        .header-bar h1 { margin: 0; font-size: 16px; color: #1e293b; }
-        .header-bar p { margin: 4px 0 0; font-size: 12px; color: #64748b; }
+        .title-row { display: flex; align-items: center; justify-content: space-between; }
+        .top-card h1 { margin: 0; font-size: 17px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px; }
+        .live-dot { width: 9px; height: 9px; background: #ef4444; border-radius: 50%; display: inline-block; animation: pulse 1.5s infinite; }
+        .subtitle { margin: 4px 0 10px; font-size: 12px; color: #64748b; }
+
+        /* Contadores en vivo */
+        .stats-bar { display: flex; gap: 8px; }
+        .stat-pill {
+            flex: 1; padding: 6px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        .stat-red { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .stat-green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+
+        /* Barra inferior de filtros */
+        .bottom-dock {
+            position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+            z-index: 1000; display: flex; gap: 6px; align-items: center;
+            background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            padding: 6px; border-radius: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+        .filter-btn {
+            background: transparent; border: none; color: #cbd5e1; padding: 8px 14px;
+            border-radius: 22px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .filter-btn.active { background: #ffffff; color: #0f172a; }
+        .gps-btn {
+            background: #2563eb; color: white; border: none; width: 36px; height: 36px;
+            border-radius: 50%; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+
+        /* Pines personalizados */
+        .pin-wrapper {
+            display: flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 50%; color: white; font-size: 16px;
+            border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .pin-pendiente { background: linear-gradient(135deg, #ef4444, #dc2626); animation: pulse-pin 2s infinite; }
+        .pin-resuelto { background: linear-gradient(135deg, #22c55e, #16a34a); }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+        @keyframes pulse-pin { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); } 70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+
+        /* Ventanas emergentes (Popups) */
+        .leaflet-popup-content-wrapper { border-radius: 18px; padding: 4px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        .popup-form h3 { margin: 0 0 10px; font-size: 15px; color: #0f172a; }
         .popup-form input, .popup-form select, .popup-form textarea {
-            width: 100%; margin-bottom: 8px; padding: 6px; box-sizing: border-box;
-            border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;
+            width: 100%; margin-bottom: 10px; padding: 9px 11px;
+            border: 1px solid #e2e8f0; border-radius: 10px; font-size: 13px; font-family: inherit; background: #f8fafc;
         }
         .btn {
-            width: 100%; padding: 8px; border: none; border-radius: 6px;
-            color: white; font-weight: bold; cursor: pointer; font-size: 13px;
+            width: 100%; padding: 10px; border: none; border-radius: 10px;
+            color: white; font-weight: 700; cursor: pointer; font-size: 13px; font-family: inherit;
         }
-        .btn-guardar { background-color: #ef4444; }
-        .btn-resolver { background-color: #22c55e; margin-top: 8px; }
+        .btn-guardar { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .btn-resolver { background: linear-gradient(135deg, #22c55e, #16a34a); margin-top: 10px; }
         .badge {
-            display: inline-block; padding: 2px 8px; border-radius: 12px;
-            font-size: 11px; font-weight: bold; color: white; margin-bottom: 5px;
+            display: inline-block; padding: 3px 10px; border-radius: 20px;
+            font-size: 11px; font-weight: 700; margin-bottom: 6px;
         }
-        .pendiente { background-color: #ef4444; }
-        .resuelto { background-color: #22c55e; }
+        .pendiente { background: #fef2f2; color: #dc2626; }
+        .resuelto { background: #f0fdf4; color: #16a34a; }
     </style>
 </head>
 <body>
 
-<div class="header-bar">
-    <h1>📍 Reporte Itauguá (En Vivo)</h1>
-    <p>Toca cualquier punto del mapa para reportar un problema</p>
+<div class="top-card">
+    <div class="title-row">
+        <h1><span class="live-dot"></span> Reporte Itauguá</h1>
+        <span style="font-size:11px; color:#64748b; font-weight:600;">EN VIVO</span>
+    </div>
+    <p class="subtitle">Toca cualquier calle del mapa para reportar una incidencia</p>
+    <div class="stats-bar">
+        <div class="stat-pill stat-red">🚨 <span id="count-pend">0</span> Activos</div>
+        <div class="stat-pill stat-green">✅ <span id="count-res">0</span> Resueltos</div>
+    </div>
 </div>
 
 <div id="map"></div>
+
+<div class="bottom-dock">
+    <button class="filter-btn active" onclick="cambiarFiltro('Todos', this)">Todos</button>
+    <button class="filter-btn" onclick="cambiarFiltro('Pendiente', this)">Activos</button>
+    <button class="filter-btn" onclick="cambiarFiltro('Resuelto', this)">Resueltos</button>
+    <button class="gps-btn" onclick="irAMiUbicacion()" title="Mi ubicación">📍</button>
+</div>
 
 <script type="module">
     const fb = ["https:", "", "www" + ".gstatic.com", "firebasejs", "10.12.2", ""].join("/");
@@ -66,100 +130,73 @@
     const reportesRef = collection(db, "reportes");
 
     const map = L.map('map', { zoomControl: false }).setView([-25.3926, -57.3542], 14);
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    const tileUrl = ["https:", "", "{s}.tile.openstreetmap" + ".org", "{z}", "{x}", "{y}.png"].join("/");
+    // Estilo de mapa moderno y limpio (CartoDB Voyager)
+    const tileUrl = ["https:", "", "{s}.basemaps.cartocdn" + ".com", "rastertiles", "voyager", "{z}", "{x}", "{y}{r}.png"].join("/");
     L.tileLayer(tileUrl, {
-        attribution: '© OpenStreetMap'
+        attribution: '© OpenStreetMap © CARTO',
+        maxZoom: 19
     }).addTo(map);
 
     let marcadores = {};
+    let datosGuardados = [];
+    let filtroActual = 'Todos';
 
-    onSnapshot(reportesRef, (snapshot) => {
+    function dibujarMapa() {
         Object.values(marcadores).forEach(m => map.removeLayer(m));
         marcadores = {};
 
-        snapshot.forEach((documento) => {
-            const rep = documento.data();
-            const id = documento.id;
-            const color = rep.estado === 'Pendiente' ? '#ef4444' : '#22c55e';
-            
+        let pendientes = 0;
+        let resueltos = 0;
+
+        datosGuardados.forEach((item) => {
+            const rep = item.data;
+            const id = item.id;
+
+            if (rep.estado === 'Pendiente') pendientes++;
+            else resueltos++;
+
+            if (filtroActual !== 'Todos' && rep.estado !== filtroActual) return;
+
+            const emoji = rep.tipo.split(' ')[0] || '📍';
+            const clasePin = rep.estado === 'Pendiente' ? 'pin-pendiente' : 'pin-resuelto';
+
             const icono = L.divIcon({
-                className: 'custom-pin',
-                html: `<div style="background:${color}; width:18px; height:18px; border-radius:50%; border:3px solid white; box-shadow:0 2px 5px rgba(0,0,0,0.4);"></div>`,
-                iconSize: [24, 24]
+                className: '',
+                html: `<div class="pin-wrapper ${clasePin}">${emoji}</div>`,
+                iconSize:,
+                iconAnchor: [17, 17]
             });
 
             const marcador = L.marker([rep.lat, rep.lng], { icon: icono }).addTo(map);
-            
-            let botonAccion = rep.estado === 'Pendiente' 
-                ? `<button class="btn btn-resolver" onclick="marcarResuelto('${id}')">✅ Ya se solucionó</button>`
-                : `<small style="color:#16a34a;">✔ Solucionado por ${rep.resueltoPor}</small>`;
+
+            let botonAccion = rep.estado === 'Pendiente'
+                ? `<button class="btn btn-resolver" onclick="marcarResuelto('${id}')">✅ Marcar como solucionado</button>`
+                : `<div style="margin-top:8px; font-size:11px; color:#16a34a; font-weight:600;">✔ Solucionado por ${rep.resueltoPor}</div>`;
 
             marcador.bindPopup(`
-                <div style="min-width: 180px;">
-                    <span class="badge ${rep.estado.toLowerCase()}">${rep.estado}</span>
-                    <h3 style="margin:4px 0; font-size:14px;">${rep.tipo}</h3>
-                    <p style="margin:4px 0; font-size:12px; color:#334155;">${rep.descripcion}</p>
-                    <small style="color:#64748b;">Reportado por: ${rep.autor}</small><br>
+                <div style="min-width: 200px;">
+                    <span class="badge ${rep.estado.toLowerCase()}">${rep.estado.toUpperCase()}</span>
+                    <h3 style="margin:2px 0 6px; font-size:15px; color:#0f172a;">${rep.tipo}</h3>
+                    <p style="margin:0 0 8px; font-size:13px; color:#475569; line-height:1.4;">${rep.descripcion}</p>
+                    <div style="font-size:11px; color:#94a3b8;">👤 ${rep.autor}</div>
                     ${botonAccion}
                 </div>
             `);
             marcadores[id] = marcador;
         });
+
+        document.getElementById('count-pend').textContent = pendientes;
+        document.getElementById('count-res').textContent = resueltos;
+    }
+
+    onSnapshot(reportesRef, (snapshot) => {
+        datosGuardados = [];
+        snapshot.forEach((documento) => {
+            datosGuardados.push({ id: documento.id, data: documento.data() });
+        });
+        dibujarMapa();
     });
 
-    map.on('click', function(e) {
-        const lat = e.latlng.lat;
-        const lng = e.latlng.lng;
-
-        const formularioHTML = `
-            <div class="popup-form" style="min-width: 200px;">
-                <h3 style="margin:0 0 8px; font-size:14px;">Nuevo Reporte</h3>
-                <select id="tipo">
-                    <option value="⚡ Sin luz / Corte ANDE">⚡ Sin luz / Corte ANDE</option>
-                    <option value="💧 Sin agua / Caño roto">💧 Sin agua / Caño roto</option>
-                    <option value="🌳 Árbol o cable caído">🌳 Árbol o cable caído</option>
-                    <option value="🚧 Calle bloqueada / Bache">🚧 Calle bloqueada / Bache</option>
-                    <option value="♻️ Basural / Espacio público">♻️ Basural / Espacio público</option>
-                </select>
-                <textarea id="desc" rows="2" placeholder="Describe brevemente el problema..."></textarea>
-                <input type="text" id="autor" placeholder="Tu nombre o barrio">
-                <button class="btn btn-guardar" onclick="crearReporte(${lat}, ${lng})">Publicar Reporte</button>
-            </div>
-        `;
-
-        L.popup().setLatLng(e.latlng).setContent(formularioHTML).openOn(map);
-    });
-
-    window.crearReporte = async function(lat, lng) {
-        const tipo = document.getElementById('tipo').value;
-        const descripcion = document.getElementById('desc').value || 'Sin detalles adicionales';
-        const autor = document.getElementById('autor').value || 'Vecino anónimo';
-
-        map.closePopup();
-        try {
-            await addDoc(reportesRef, {
-                lat, lng, tipo, descripcion, autor,
-                estado: 'Pendiente',
-                resueltoPor: '',
-                fecha: serverTimestamp()
-            });
-        } catch (error) {
-            alert("Error al guardar: revisa tus reglas de Firestore.");
-        }
-    };
-
-    window.marcarResuelto = async function(id) {
-        const nombre = prompt("Ingresa tu nombre para confirmar que ya se solucionó:");
-        if (nombre) {
-            const docRef = doc(db, "reportes", id);
-            await updateDoc(docRef, {
-                estado: 'Resuelto',
-                resueltoPor: nombre
-            });
-        }
-    };
-</script>
-</body>
-</html>
+    window.cambiarFiltro = function(nuevoFiltro, boton) {
+        filtroActual = nuevoFiltro;
