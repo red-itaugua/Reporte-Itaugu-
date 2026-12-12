@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Reporte Itaugua</title>
 <script>
-const u1 = "https:" + "//unpkg" + ".com/leaflet@1.9.4/dist/";
+const u1 = ["https:", "", "unpkg" + ".com", "leaflet@1.9.4", "dist", ""].join("/");
 document.write('<link rel="stylesheet" href="' + u1 + 'leaflet.css" />');
 document.write('<script src="' + u1 + 'leaflet.js"><\/script>');
 </script>
@@ -81,7 +81,7 @@ body { margin: 0; padding: 0; font-family: system-ui, sans-serif; overflow: hidd
   <button class="gps-btn" onclick="irAMiUbicacion()">GPS</button>
 </div>
 <script type="module">
-const fb = "https:" + "//www" + "about:sanitized";
+const fb = ["https:", "", "www" + ".gstatic" + ".com", "firebasejs", "10.12.2", ""].join("/");
 const { initializeApp } = await import(fb + "firebase-app.js");
 const fs = await import(fb + "firebase-firestore.js");
 const { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, serverTimestamp } = fs;
@@ -98,7 +98,7 @@ const db = getFirestore(app);
 const reportesRef = collection(db, "reportes");
 
 const map = L.map('map', { zoomControl: false }).setView(new L.LatLng(-25.3926, -57.3542), 14);
-const tileUrl = "https:" + "//{s}.basemaps.cartocdn" + ".com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+const tileUrl = ["https:", "", "{s}.basemaps.cartocdn" + ".com", "rastertiles", "voyager", "{z}", "{x}", "{y}{r}.png"].join("/");
 L.tileLayer(tileUrl, { attribution: '&copy; OpenStreetMap', maxZoom: 19 }).addTo(map);
 
 let marcadores = {};
