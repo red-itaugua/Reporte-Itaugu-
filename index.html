@@ -5,125 +5,211 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Reporte Itaugua</title>
 <script>
-const u = ["https:", "", "unpkg" + ".com", "leaflet@1.9.4", "dist", ""].join("/");
-document.write('<link rel="stylesheet" href="' + u + 'leaflet.css" />');
-document.write('<script src="' + u + 'leaflet.js"><\/script>');
+const u1 = "https:" + "//unpkg" + ".com/leaflet@1.9.4/dist/";
+document.write('<link rel="stylesheet" href="' + u1 + 'leaflet.css" />');
+document.write('<script src="' + u1 + 'leaflet.js"><\/script>');
 </script>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
-#map{height:100vh;width:100vw;z-index:1}
-.top-card{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:1000;width:92%;max-width:420px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:14px 18px;border-radius:20px;box-shadow:0 8px 24px rgba(15,23,42,.14);border:1px solid rgba(255,255,255,.7)}
-.title-row{display:flex;align-items:center;justify-content:space-between}
-.top-card h1{margin:0;font-size:17px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:8px}
-.live-dot{width:10px;height:10px;background:#ef4444;border-radius:50%;display:inline-block;animation:pulse 1.5s infinite}
-.subtitle{margin:4px 0 10px;font-size:12px;color:#64748b}
-.stats-bar{display:flex;gap:8px}
-.stat-pill{flex:1;padding:7px 10px;border-radius:12px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
-.stat-red{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
-.stat-green{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
-.bottom-dock{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);z-index:1000;display:flex;gap:6px;align-items:center;background:rgba(15,23,42,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:6px;border-radius:30px;box-shadow:0 10px 25px rgba(0,0,0,.25)}
-.filter-btn{background:0 0;border:none;color:#cbd5e1;padding:8px 14px;border-radius:22px;font-size:12px;font-weight:600;cursor:pointer}
-.filter-btn.active{background:#fff;color:#0f172a}
-.gps-btn{background:#2563eb;color:#fff;border:none;width:34px;height:34px;border-radius:50%;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.pin-wrapper{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#fff;font-size:14px;font-weight:700;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.3)}
-.pin-pendiente{background:linear-gradient(135deg,#ef4444,#dc2626);animation:pulse-pin 2s infinite}
-.pin-resuelto{background:linear-gradient(135deg,#22c55e,#16a34a)}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-@keyframes pulse-pin{0%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}70%{box-shadow:0 0 0 12px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
-.leaflet-popup-content-wrapper{border-radius:18px;padding:4px;box-shadow:0 10px 25px rgba(0,0,0,.15)}
-.popup-form h3{margin:0 0 10px;font-size:15px;color:#0f172a}
-.popup-form input,.popup-form select,.popup-form textarea{width:100%;margin-bottom:10px;padding:9px 11px;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;font-family:inherit;background:#f8fafc}
-.btn{width:100%;padding:10px;border:none;border-radius:10px;color:#fff;font-weight:700;cursor:pointer;font-size:13px;font-family:inherit}
-.btn-guardar{background:linear-gradient(135deg,#ef4444,#dc2626)}
-.btn-resolver{background:linear-gradient(135deg,#22c55e,#16a34a);margin-top:10px}
-.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:6px}
-.pendiente{background:#fef2f2;color:#dc2626}
-.resuelto{background:#f0fdf4;color:#16a34a}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; padding: 0; font-family: system-ui, sans-serif; overflow: hidden; }
+#map { height: 100vh; width: 100vw; z-index: 1; }
+.top-card {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+  z-index: 1000; width: 92%; max-width: 420px; background: rgba(255,255,255,0.95);
+  padding: 14px 18px; border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+}
+.title-row { display: flex; align-items: center; justify-content: space-between; }
+.top-card h1 { margin: 0; font-size: 17px; color: #0f172a; }
+.subtitle { margin: 4px 0 10px; font-size: 12px; color: #64748b; }
+.stats-bar { display: flex; gap: 8px; }
+.stat-pill {
+  flex: 1; padding: 7px 10px; border-radius: 12px; font-size: 12px; font-weight: bold;
+  text-align: center;
+}
+.stat-red { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+.stat-green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+.bottom-dock {
+  position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+  z-index: 1000; display: flex; gap: 6px; background: #0f172a;
+  padding: 6px; border-radius: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+}
+.filter-btn {
+  background: transparent; border: none; color: #cbd5e1; padding: 8px 14px;
+  border-radius: 22px; font-size: 12px; font-weight: bold; cursor: pointer;
+}
+.filter-btn.active { background: #ffffff; color: #0f172a; }
+.gps-btn {
+  background: #2563eb; color: white; border: none; width: 34px; height: 34px;
+  border-radius: 50%; font-size: 14px; cursor: pointer;
+}
+.pin-wrapper {
+  display: flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+  border-radius: 50%; color: white; font-size: 14px; font-weight: bold;
+  border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+.pin-pendiente { background: #ef4444; }
+.pin-resuelto { background: #22c55e; }
+.popup-form input, .popup-form select, .popup-form textarea {
+  width: 100%; margin-bottom: 8px; padding: 8px; border: 1px solid #cbd5e1;
+  border-radius: 8px; font-size: 13px;
+}
+.btn {
+  width: 100%; padding: 9px; border: none; border-radius: 8px; color: white;
+  font-weight: bold; cursor: pointer; font-size: 13px;
+}
+.btn-guardar { background: #ef4444; }
+.btn-resolver { background: #22c55e; margin-top: 8px; }
 </style>
 </head>
 <body>
 <div class="top-card">
-<div class="title-row"><h1><span class="live-dot"></span> Reporte Itaugu&aacute;</h1><span style="font-size:11px;color:#64748b;font-weight:700">EN VIVO</span></div>
-<p class="subtitle">Toca cualquier calle del mapa para reportar una incidencia</p>
-<div class="stats-bar"><div class="stat-pill stat-red">&#9888; <span id="count-pend">0</span> Activos</div><div class="stat-pill stat-green">&#10004; <span id="count-res">0</span> Resueltos</div></div>
+  <div class="title-row">
+    <h1>&#128205; Reporte Itaugu&aacute;</h1>
+    <span style="font-size:11px;color:#ef4444;font-weight:bold;">EN VIVO</span>
+  </div>
+  <p class="subtitle">Toca cualquier calle del mapa para reportar una incidencia</p>
+  <div class="stats-bar">
+    <div class="stat-pill stat-red">&#9888; <span id="count-pend">0</span> Activos</div>
+    <div class="stat-pill stat-green">&#10004; <span id="count-res">0</span> Resueltos</div>
+  </div>
 </div>
 <div id="map"></div>
 <div class="bottom-dock">
-<button class="filter-btn active" onclick="cambiarFiltro('Todos',this)">Todos</button>
-<button class="filter-btn" onclick="cambiarFiltro('Pendiente',this)">Activos</button>
-<button class="filter-btn" onclick="cambiarFiltro('Resuelto',this)">Resueltos</button>
-<button class="gps-btn" onclick="irAMiUbicacion()">&#128205;</button>
+  <button class="filter-btn active" onclick="cambiarFiltro('Todos',this)">Todos</button>
+  <button class="filter-btn" onclick="cambiarFiltro('Pendiente',this)">Activos</button>
+  <button class="filter-btn" onclick="cambiarFiltro('Resuelto',this)">Resueltos</button>
+  <button class="gps-btn" onclick="irAMiUbicacion()">GPS</button>
 </div>
 <script type="module">
-const fb = ["https:", "", "www" + ".gstatic.com", "firebasejs", "10.12.2", ""].join("/");
+const fb = "https:" + "//www" + "about:sanitized";
 const { initializeApp } = await import(fb + "firebase-app.js");
-const { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, serverTimestamp } = await import(fb + "firebase-firestore.js");
+const fs = await import(fb + "firebase-firestore.js");
+const { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, serverTimestamp } = fs;
+
 const app = initializeApp({
   apiKey: "AIzaSyB8bynfa-xYcrHo846_mM6M3lk6HhAsRsU",
-  authDomain: ["reporte-itaugua", "firebaseapp", "com"].join("."),
+  authDomain: "reporte-itaugua" + ".firebaseapp.com",
   projectId: "reporte-itaugua",
-  storageBucket: ["reporte-itaugua", "firebasestorage", "app"].join("."),
+  storageBucket: "reporte-itaugua" + ".firebasestorage.app",
   messagingSenderId: "936987722519",
   appId: "1:936987722519:web:82def4510f18c97c91ad52"
 });
 const db = getFirestore(app);
 const reportesRef = collection(db, "reportes");
+
 const map = L.map('map', { zoomControl: false }).setView(new L.LatLng(-25.3926, -57.3542), 14);
-const tileUrl = ["https:", "", "{s}.basemaps.cartocdn" + ".com", "rastertiles", "voyager", "{z}", "{x}", "{y}{r}.png"].join("/");
-L.tileLayer(tileUrl, { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19 }).addTo(map);
-let marcadores = {}, datosGuardados = [], filtroActual = 'Todos';
+const tileUrl = "https:" + "//{s}.basemaps.cartocdn" + ".com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+L.tileLayer(tileUrl, { attribution: '&copy; OpenStreetMap', maxZoom: 19 }).addTo(map);
+
+let marcadores = {};
+let datosGuardados = [];
+let filtroActual = 'Todos';
+
 function dibujarMapa() {
   Object.values(marcadores).forEach(m => map.removeLayer(m));
   marcadores = {};
-  let pendientes = 0, resueltos = 0;
+  let pendientes = 0;
+  let resueltos = 0;
+
   datosGuardados.forEach((item) => {
-    const rep = item.data, id = item.id;
-    if (rep.estado === 'Pendiente') pendientes++; else resueltos++;
+    const rep = item.data;
+    const id = item.id;
+    if (rep.estado === 'Pendiente') pendientes++;
+    else resueltos++;
     if (filtroActual !== 'Todos' && rep.estado !== filtroActual) return;
+
     const simbolo = rep.estado === 'Pendiente' ? '!' : '&#10004;';
     const clasePin = rep.estado === 'Pendiente' ? 'pin-pendiente' : 'pin-resuelto';
-    const icono = L.divIcon({ className: '', html: `<div class="pin-wrapper ${clasePin}">${simbolo}</div>`, iconSize: new L.Point(30, 30), iconAnchor: new L.Point(15, 15) });
+    const icono = L.divIcon({
+      className: '',
+      html: `<div class="pin-wrapper ${clasePin}">${simbolo}</div>`,
+      iconSize: new L.Point(30, 30),
+      iconAnchor: new L.Point(15, 15)
+    });
+
     const marcador = L.marker(new L.LatLng(rep.lat, rep.lng), { icon: icono }).addTo(map);
-    let botonAccion = rep.estado === 'Pendiente' ? `<button class="btn btn-resolver" onclick="marcarResuelto('${id}')">Marcar como solucionado</button>` : `<div style="margin-top:8px;font-size:11px;color:#16a34a;font-weight:600">Solucionado por ${rep.resueltoPor}</div>`;
-    marcador.bindPopup(`<div style="min-width:200px"><span class="badge ${rep.estado.toLowerCase()}">${rep.estado.toUpperCase()}</span><h3 style="margin:2px 0 6px;font-size:15px;color:#0f172a">${rep.tipo}</h3><p style="margin:0 0 8px;font-size:13px;color:#475569;line-height:1.4">${rep.descripcion}</p><div style="font-size:11px;color:#94a3b8">Por: ${rep.autor}</div>${botonAccion}</div>`);
+    const btn = rep.estado === 'Pendiente'
+      ? `<button class="btn btn-resolver" onclick="marcarResuelto('${id}')">Marcar como solucionado</button>`
+      : `<div style="margin-top:8px;font-size:11px;color:#16a34a;font-weight:bold;">Solucionado por ${rep.resueltoPor}</div>`;
+
+    marcador.bindPopup(
+      `<div style="min-width:190px;">` +
+      `<b>${rep.estado.toUpperCase()}</b><br>` +
+      `<h3 style="margin:4px 0;font-size:14px;">${rep.tipo}</h3>` +
+      `<p style="margin:4px 0;font-size:12px;">${rep.descripcion}</p>` +
+      `<small>Por: ${rep.autor}</small>${btn}</div>`
+    );
     marcadores[id] = marcador;
   });
+
   document.getElementById('count-pend').textContent = pendientes;
   document.getElementById('count-res').textContent = resueltos;
 }
+
 onSnapshot(reportesRef, (snapshot) => {
   datosGuardados = [];
-  snapshot.forEach((documento) => { datosGuardados.push({ id: documento.id, data: documento.data() }); });
+  snapshot.forEach((d) => { datosGuardados.push({ id: d.id, data: d.data() }); });
   dibujarMapa();
 });
+
 window.cambiarFiltro = function(nuevoFiltro, boton) {
   filtroActual = nuevoFiltro;
   document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
   boton.classList.add('active');
   dibujarMapa();
 };
+
 window.irAMiUbicacion = function() {
   if (!navigator.geolocation) return alert("Tu navegador no soporta GPS.");
   navigator.geolocation.getCurrentPosition((pos) => {
     const miPos = new L.LatLng(pos.coords.latitude, pos.coords.longitude);
     map.flyTo(miPos, 16);
-    L.circleMarker(miPos, { radius: 8, fillColor: "#2563eb", color: "#fff", weight: 3, fillOpacity: 1 }).addTo(map).bindPopup("Estas aqui").openPopup();
+    L.circleMarker(miPos, { radius: 8, fillColor: "#2563eb", color: "#fff", weight: 3, fillOpacity: 1 })
+      .addTo(map).bindPopup("Estas aqui").openPopup();
   }, () => alert("Activa el permiso de ubicacion en tu celular."));
 };
+
 map.on('click', function(e) {
-  const lat = e.latlng.lat, lng = e.latlng.lng;
-  const formularioHTML = `<div class="popup-form" style="min-width:215px"><h3>Nuevo Reporte</h3><select id="tipo"><option value="Sin luz / Corte ANDE">Sin luz / Corte ANDE</option><option value="Sin agua / Ca&ntilde;o roto">Sin agua / Ca&ntilde;o roto</option><option value="&Aacute;rbol o cable ca&iacute;do">&Aacute;rbol o cable ca&iacute;do</option><option value="Calle bloqueada / Bache">Calle bloqueada / Bache</option><option value="Basural / Espacio p&uacute;blico">Basural / Espacio p&uacute;blico</option></select><textarea id="desc" rows="2" placeholder="Describe el problema o referencia..."></textarea><input type="text" id="autor" placeholder="Tu nombre o barrio"><button class="btn btn-guardar" onclick="crearReporte(${lat}, ${lng})">Publicar Alerta</button></div>`;
-  L.popup().setLatLng(e.latlng).setContent(formularioHTML).openOn(map);
+  const lat = e.latlng.lat;
+  const lng = e.latlng.lng;
+  const form =
+    `<div class="popup-form" style="min-width:200px;">` +
+    `<h3 style="margin:0 0 8px;font-size:14px;">Nuevo Reporte</h3>` +
+    `<select id="tipo">` +
+    `<option value="Sin luz / Corte ANDE">Sin luz / Corte ANDE</option>` +
+    `<option value="Sin agua / Ca&ntilde;o roto">Sin agua / Ca&ntilde;o roto</option>` +
+    `<option value="&Aacute;rbol o cable ca&iacute;do">&Aacute;rbol o cable ca&iacute;do</option>` +
+    `<option value="Calle bloqueada / Bache">Calle bloqueada / Bache</option>` +
+    `<option value="Basural / Espacio p&uacute;blico">Basural / Espacio p&uacute;blico</option>` +
+    `</select>` +
+    `<textarea id="desc" rows="2" placeholder="Describe el problema..."></textarea>` +
+    `<input type="text" id="autor" placeholder="Tu nombre o barrio">` +
+    `<button class="btn btn-guardar" onclick="crearReporte(${lat}, ${lng})">Publicar Alerta</button>` +
+    `</div>`;
+  L.popup().setLatLng(e.latlng).setContent(form).openOn(map);
 });
+
 window.crearReporte = async function(lat, lng) {
   const tipo = document.getElementById('tipo').value;
-  const descripcion = document.getElementById('desc').value || 'Sin detalles adicionales';
-  const autor = document.getElementById('autor').value || 'Vecino de Itaugua';
+  const descripcion = document.getElementById('desc').value || 'Sin detalles';
+  const autor = document.getElementById('autor').value || 'Vecino';
   map.closePopup();
-  try { await addDoc(reportesRef, { lat, lng, tipo, descripcion, autor, estado: 'Pendiente', resueltoPor: '', fecha: serverTimestamp() }); } catch (error) { alert("Error al guardar: revisa tus reglas de Firestore."); }
+  try {
+    await addDoc(reportesRef, {
+      lat, lng, tipo, descripcion, autor,
+      estado: 'Pendiente', resueltoPor: '', fecha: serverTimestamp()
+    });
+  } catch (err) {
+    alert("Error al guardar en Firebase.");
+  }
 };
+
 window.marcarResuelto = async function(id) {
-  const nombre = prompt("Escribe tu nombre para confirmar que ya se soluciono:");
-  if (nombre) { const docRef = doc(db, "reportes", id); await updateDoc(docRef, { estado: 'Resuelto', resueltoPor: nombre }); }
+  const nombre = prompt("Tu nombre para confirmar solucion:");
+  if (nombre) {
+    await updateDoc(doc(db, "reportes", id), { estado: 'Resuelto', resueltoPor: nombre });
+  }
 };
+</script>
+</body>
+</html>
