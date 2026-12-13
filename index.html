@@ -6,11 +6,8 @@
 <title>Reporte Itaugua</title>
 <script>
 const u1 = ["https:", "", "unpkg" + ".com", "leaflet@1.9.4", "dist", ""].join("/");
-const u2 = ["https:", "", "cdnjs.cloudflare" + ".com", "ajax", "libs", "leaflet.draw", "1.0.4", ""].join("/");
 document.write('<link rel="stylesheet" href="' + u1 + 'leaflet.css" />');
 document.write('<script src="' + u1 + 'leaflet.js"><\/script>');
-document.write('<link rel="stylesheet" href="' + u2 + 'leaflet.draw.css" />');
-document.write('<script src="' + u2 + 'leaflet.draw.js"><\/script>');
 </script>
 <style>
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -33,28 +30,21 @@ body { margin: 0; padding: 0; font-family: system-ui, sans-serif; overflow: hidd
 .stat-green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
 .bottom-dock {
   position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
-  z-index: 1000; display: flex; gap: 4px; background: #0f172a;
-  padding: 5px; border-radius: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
-  max-width: 97vw; overflow-x: auto;
+  z-index: 1000; display: flex; gap: 5px; background: #0f172a;
+  padding: 6px; border-radius: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  max-width: 96vw;
 }
 .dock-btn {
-  background: transparent; border: none; color: #cbd5e1; padding: 7px 9px;
+  background: transparent; border: none; color: #cbd5e1; padding: 8px 10px;
   border-radius: 20px; font-size: 11px; font-weight: bold; cursor: pointer; white-space: nowrap;
 }
 .dock-btn.active { background: #ffffff; color: #0f172a; }
-.btn-zona { background: #f59e0b; color: #0f172a; }
 .btn-list { background: #475569; color: white; }
 .btn-gps { background: #2563eb; color: white; }
 .btn-sos { background: #ef4444; color: white; }
-.draw-banner {
-  display: none; position: absolute; top: 115px; left: 50%; transform: translateX(-50%);
-  z-index: 1000; background: #f59e0b; color: #0f172a; padding: 8px 14px;
-  border-radius: 14px; font-size: 12px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-  width: 90%; max-width: 380px; text-align: center;
-}
 .pin-wrapper {
-  display: flex; align-items: center; justify-content: center; width: 30px; height: 30px;
-  border-radius: 50%; color: white; font-size: 14px; font-weight: bold;
+  display: flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+  border-radius: 50%; color: white; font-size: 15px; font-weight: bold;
   border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
 }
 .pin-pendiente { background: #ef4444; }
@@ -108,16 +98,11 @@ body { margin: 0; padding: 0; font-family: system-ui, sans-serif; overflow: hidd
     <h1>&#128205; Reporte Itaugu&aacute;</h1>
     <span style="font-size:11px;color:#ef4444;font-weight:bold;">EN VIVO</span>
   </div>
-  <p class="subtitle">Toca una calle para un punto o usa "Zona" para varias cuadras</p>
+  <p class="subtitle">Toca cualquier calle del mapa para reportar una incidencia</p>
   <div class="stats-bar">
     <div class="stat-pill stat-red">&#9888; <span id="count-pend">0</span> Activos</div>
     <div class="stat-pill stat-green">&#10004; <span id="count-res">0</span> Resueltos</div>
   </div>
-</div>
-
-<div id="draw-banner" class="draw-banner">
-  Toca los puntos del borde de la zona afectada y toca el primer punto para cerrar.
-  <button onclick="cancelarDibujo()" style="margin-left:8px;padding:3px 8px;border:none;border-radius:6px;background:#0f172a;color:white;font-size:11px;">Cancelar</button>
 </div>
 
 <div id="map"></div>
@@ -126,7 +111,6 @@ body { margin: 0; padding: 0; font-family: system-ui, sans-serif; overflow: hidd
   <button class="dock-btn active" onclick="cambiarFiltro('Todos',this)">Todos</button>
   <button class="dock-btn" onclick="cambiarFiltro('Pendiente',this)">Activos</button>
   <button class="dock-btn" onclick="cambiarFiltro('Resuelto',this)">Resueltos</button>
-  <button class="dock-btn btn-zona" onclick="iniciarDibujoZona()">+ Zona</button>
   <button class="dock-btn btn-list" onclick="toggleLista(true)">Lista</button>
   <button class="dock-btn btn-gps" onclick="irAMiUbicacion()">GPS</button>
   <button class="dock-btn btn-sos" onclick="toggleSOS(true)">SOS</button>
@@ -165,8 +149,8 @@ body { margin: 0; padding: 0; font-family: system-ui, sans-serif; overflow: hidd
       <a id="wa-ande" href="#" target="_blank" class="sos-call" style="background:#16a34a;">WhatsApp</a>
     </div>
     <div class="sos-item">
-      <div><b>Polic&iacute;a Nacional</b><br><small style="color:#64748b;">Sistema de emergency services</small></div>
-      <a href="tel:911" class="sos-call">Llamar emergency services</a>
+      <div><b>Polic&iacute;a Nacional</b><br><small style="color:#64748b;">Sistema de emergencias</small></div>
+      <a href="tel:112" class="sos-call">Llamar emergency services</a>
     </div>
     <div class="sos-item" style="border:none;">
       <div><b>Municipalidad Itaugu&aacute;</b><br><small style="color:#64748b;">Obras y Tr&aacute;nsito</small></div>
@@ -200,8 +184,16 @@ L.tileLayer(tileUrl, { attribution: '&copy; OpenStreetMap', maxZoom: 19 }).addTo
 let capasMapa = {};
 let datosGuardados = [];
 let filtroActual = 'Todos';
-let dibujadorPoligono = null;
-let poligonoTemporal = null;
+
+function obtenerIconoCategoria(tipo) {
+  const t = tipo.toLowerCase();
+  if (t.includes('luz') || t.includes('ande')) return '&#9889;';
+  if (t.includes('agua') || t.includes('saneamiento')) return '&#128167;';
+  if (t.includes('arbol') || t.includes('árbol') || t.includes('cable')) return '&#127795;';
+  if (t.includes('calle') || t.includes('bache')) return '&#128679;';
+  if (t.includes('basural') || t.includes('publico') || t.includes('público')) return '&#9851;';
+  return '&#128205;';
+}
 
 window.toggleSOS = function(abrir) {
   document.getElementById('modal-sos').style.display = abrir ? 'flex' : 'none';
@@ -226,49 +218,6 @@ window.compartirWA = function(tipo, desc, autor, estado) {
   window.open(linkWA, '_blank');
 };
 
-window.iniciarDibujoZona = function() {
-  document.getElementById('draw-banner').style.display = 'block';
-  dibujadorPoligono = new L.Draw.Polygon(map, {
-    shapeOptions: { color: '#ef4444', fillColor: '#ef4444', fillOpacity: 0.35 }
-  });
-  dibujadorPoligono.enable();
-};
-
-window.cancelarDibujo = function() {
-  document.getElementById('draw-banner').style.display = 'none';
-  if (dibujadorPoligono) dibujadorPoligono.disable();
-  if (poligonoTemporal) { map.removeLayer(poligonoTemporal); poligonoTemporal = null; }
-};
-
-map.on(L.Draw.Event.CREATED, function(e) {
-  document.getElementById('draw-banner').style.display = 'none';
-  poligonoTemporal = e.layer;
-  poligonoTemporal.addTo(map);
-  const coords = poligonoTemporal.getLatLngs()[0].map(p => ({ lat: p.lat, lng: p.lng }));
-  const centro = poligonoTemporal.getBounds().getCenter();
-  abrirFormulario(centro.lat, centro.lng, coords);
-});
-function abrirFormulario(lat, lng, poligonoCoords) {
-  const esZona = poligonoCoords ? 'true' : 'false';
-  const coordsStr = poligonoCoords ? encodeURIComponent(JSON.stringify(poligonoCoords)) : '';
-  const tituloForm = poligonoCoords ? 'Nueva Zona Afectada' : 'Nuevo Reporte Puntual';
-  const form =
-    `<div class="popup-form" style="min-width:210px;">` +
-    `<h3 style="margin:0 0 8px;font-size:14px;">${tituloForm}</h3>` +
-    `<select id="tipo">` +
-    `<option value="Sin luz / Corte ANDE">Sin luz / Corte ANDE</option>` +
-    `<option value="Sin agua / Junta de Saneamiento">Sin agua / Junta de Saneamiento</option>` +
-    `<option value="Arbol o cable caido">Arbol o cable caido</option>` +
-    `<option value="Calle bloqueada / Bache">Calle bloqueada / Bache</option>` +
-    `<option value="Basural / Espacio publico">Basural / Espacio publico</option>` +
-    `</select>` +
-    `<textarea id="desc" rows="2" placeholder="Barrio, calles o referencia..."></textarea>` +
-    `<input type="text" id="autor" placeholder="Tu nombre o comision">` +
-    `<button class="btn btn-guardar" onclick="crearReporte(${lat}, ${lng}, ${esZona}, '${coordsStr}')">Publicar Alerta</button>` +
-    `</div>`;
-  L.popup().setLatLng(new L.LatLng(lat, lng)).setContent(form).openOn(map);
-}
-
 function renderizarLista() {
   const cont = document.getElementById('lista-contenido');
   if (datosGuardados.length === 0) {
@@ -279,13 +228,12 @@ function renderizarLista() {
   cont.innerHTML = ordenados.map((item) => {
     const r = item.data;
     const color = r.estado === 'Pendiente' ? '#ef4444' : '#22c55e';
-    const tagZona = r.esZona ? ' (ZONA)' : '';
     const extra = r.estado === 'Resuelto' ? `<br><small style="color:#16a34a;">Solucionado por ${r.resueltoPor}</small>` : '';
     const tSafe = r.tipo.replace(/'/g, "");
     const dSafe = r.descripcion.replace(/'/g, "");
     const aSafe = r.autor.replace(/'/g, "");
     return `<div class="rep-card">` +
-      `<span class="rep-badge" style="background:${color};">${r.estado.toUpperCase()}${tagZona}</span>` +
+      `<span class="rep-badge" style="background:${color};">${r.estado.toUpperCase()}</span>` +
       `<div style="font-weight:bold;font-size:14px;color:#0f172a;">${r.tipo}</div>` +
       `<div style="font-size:12px;color:#334155;margin:3px 0;">${r.descripcion}</div>` +
       `<small style="color:#64748b;">Por: ${r.autor}</small>${extra}` +
@@ -321,26 +269,20 @@ function dibujarMapa() {
 
     const popupHTML =
       `<div style="min-width:195px;">` +
-      `<b style="color:${colorHex};">${rep.estado.toUpperCase()}${rep.esZona ? ' - ZONA' : ''}</b><br>` +
+      `<b style="color:${colorHex};">${rep.estado.toUpperCase()}</b><br>` +
       `<h3 style="margin:4px 0;font-size:14px;">${rep.tipo}</h3>` +
       `<p style="margin:4px 0;font-size:12px;">${rep.descripcion}</p>` +
       `<small>Por: ${rep.autor}</small>${btnRes}${btnWA}</div>`;
 
-    let capa;
-    if (rep.esZona && rep.poligono && rep.poligono.length > 2) {
-      const puntos = rep.poligono.map(p => new L.LatLng(p.lat, p.lng));
-      capa = L.polygon(puntos, { color: colorHex, fillColor: colorHex, fillOpacity: 0.32, weight: 2 }).addTo(map);
-    } else {
-      const simbolo = rep.estado === 'Pendiente' ? '!' : '&#10004;';
-      const clasePin = rep.estado === 'Pendiente' ? 'pin-pendiente' : 'pin-resuelto';
-      const icono = L.divIcon({
-        className: '',
-        html: `<div class="pin-wrapper ${clasePin}">${simbolo}</div>`,
-        iconSize: new L.Point(30, 30),
-        iconAnchor: new L.Point(15, 15)
-      });
-      capa = L.marker(new L.LatLng(rep.lat, rep.lng), { icon: icono }).addTo(map);
-    }
+    const simbolo = rep.estado === 'Pendiente' ? obtenerIconoCategoria(rep.tipo) : '&#10004;';
+    const clasePin = rep.estado === 'Pendiente' ? 'pin-pendiente' : 'pin-resuelto';
+    const icono = L.divIcon({
+      className: '',
+      html: `<div class="pin-wrapper ${clasePin}">${simbolo}</div>`,
+      iconSize: new L.Point(32, 32),
+      iconAnchor: new L.Point(16, 16)
+    });
+    const capa = L.marker(new L.LatLng(rep.lat, rep.lng), { icon: icono }).addTo(map);
     capa.bindPopup(popupHTML);
     capasMapa[id] = capa;
   });
@@ -374,21 +316,33 @@ window.irAMiUbicacion = function() {
 };
 
 map.on('click', function(e) {
-  if (dibujadorPoligono && dibujadorPoligono._enabled) return;
-  abrirFormulario(e.latlng.lat, e.latlng.lng, null);
+  const lat = e.latlng.lat;
+  const lng = e.latlng.lng;
+  const form =
+    `<div class="popup-form" style="min-width:210px;">` +
+    `<h3 style="margin:0 0 8px;font-size:14px;">Nuevo Reporte</h3>` +
+    `<select id="tipo">` +
+    `<option value="&#9889; Sin luz / Corte ANDE">&#9889; Sin luz / Corte ANDE</option>` +
+    `<option value="&#128167; Sin agua / Junta de Saneamiento">&#128167; Sin agua / Junta de Saneamiento</option>` +
+    `<option value="&#127795; &Aacute;rbol o cable ca&iacute;do">&#127795; &Aacute;rbol o cable ca&iacute;do</option>` +
+    `<option value="&#128679; Calle bloqueada / Bache">&#128679; Calle bloqueada / Bache</option>` +
+    `<option value="&#9851; Basural / Espacio p&uacute;blico">&#9851; Basural / Espacio p&uacute;blico</option>` +
+    `</select>` +
+    `<textarea id="desc" rows="2" placeholder="Barrio, calles o referencia..."></textarea>` +
+    `<input type="text" id="autor" placeholder="Tu nombre o barrio">` +
+    `<button class="btn btn-guardar" onclick="crearReporte(${lat}, ${lng})">Publicar Alerta</button>` +
+    `</div>`;
+  L.popup().setLatLng(e.latlng).setContent(form).openOn(map);
 });
 
-window.crearReporte = async function(lat, lng, esZona, coordsStr) {
+window.crearReporte = async function(lat, lng) {
   const tipo = document.getElementById('tipo').value;
   const descripcion = document.getElementById('desc').value || 'Sin detalles';
   const autor = document.getElementById('autor').value || 'Vecino';
-  const poligono = esZona && coordsStr ? JSON.parse(decodeURIComponent(coordsStr)) : [];
-  if (poligonoTemporal) { map.removeLayer(poligonoTemporal); poligonoTemporal = null; }
   map.closePopup();
   try {
     await addDoc(reportesRef, {
       lat, lng, tipo, descripcion, autor,
-      esZona: Boolean(esZona), poligono,
       estado: 'Pendiente', resueltoPor: '', fecha: serverTimestamp()
     });
   } catch (err) {
