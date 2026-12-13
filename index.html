@@ -30,17 +30,26 @@ body { margin: 0; padding: 0; font-family: system-ui, sans-serif; overflow: hidd
 .stat-green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
 .bottom-dock {
   position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
-  z-index: 1000; display: flex; gap: 6px; background: #0f172a;
+  z-index: 1000; display: flex; gap: 4px; background: #0f172a;
   padding: 6px; border-radius: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  max-width: 96vw;
 }
 .filter-btn {
-  background: transparent; border: none; color: #cbd5e1; padding: 8px 14px;
-  border-radius: 22px; font-size: 12px; font-weight: bold; cursor: pointer;
+  background: transparent; border: none; color: #cbd5e1; padding: 8px 9px;
+  border-radius: 22px; font-size: 11px; font-weight: bold; cursor: pointer;
 }
 .filter-btn.active { background: #ffffff; color: #0f172a; }
+.list-btn {
+  background: #475569; color: white; border: none; padding: 8px 10px;
+  border-radius: 20px; font-size: 11px; font-weight: bold; cursor: pointer;
+}
 .gps-btn {
-  background: #2563eb; color: white; border: none; width: 34px; height: 34px;
-  border-radius: 50%; font-size: 14px; cursor: pointer;
+  background: #2563eb; color: white; border: none; padding: 8px 10px;
+  border-radius: 20px; font-size: 11px; font-weight: bold; cursor: pointer;
+}
+.sos-btn {
+  background: #ef4444; color: white; border: none; padding: 8px 10px;
+  border-radius: 20px; font-size: 11px; font-weight: bold; cursor: pointer;
 }
 .pin-wrapper {
   display: flex; align-items: center; justify-content: center; width: 30px; height: 30px;
@@ -59,6 +68,34 @@ body { margin: 0; padding: 0; font-family: system-ui, sans-serif; overflow: hidd
 }
 .btn-guardar { background: #ef4444; }
 .btn-resolver { background: #22c55e; margin-top: 8px; }
+.modal-bg {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(15,23,42,0.6); z-index: 2000; align-items: center; justify-content: center;
+}
+.modal-box {
+  background: white; width: 92%; max-width: 400px; border-radius: 20px;
+  padding: 18px; box-shadow: 0 15px 30px rgba(0,0,0,0.3); max-height: 82vh; overflow-y: auto;
+}
+.sos-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 11px 0; border-bottom: 1px solid #f1f5f9;
+}
+.sos-call {
+  background: #22c55e; color: white; text-decoration: none; padding: 7px 12px;
+  border-radius: 10px; font-size: 12px; font-weight: bold;
+}
+.rep-card {
+  border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px; margin-bottom: 10px;
+  background: #f8fafc;
+}
+.rep-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 10px;
+  font-weight: bold; color: white; margin-bottom: 4px;
+}
+.btn-ver {
+  background: #0f172a; color: white; border: none; padding: 6px 12px;
+  border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; margin-top: 6px;
+}
 </style>
 </head>
 <body>
@@ -78,9 +115,56 @@ body { margin: 0; padding: 0; font-family: system-ui, sans-serif; overflow: hidd
   <button class="filter-btn active" onclick="cambiarFiltro('Todos',this)">Todos</button>
   <button class="filter-btn" onclick="cambiarFiltro('Pendiente',this)">Activos</button>
   <button class="filter-btn" onclick="cambiarFiltro('Resuelto',this)">Resueltos</button>
+  <button class="list-btn" onclick="toggleLista(true)">Lista</button>
   <button class="gps-btn" onclick="irAMiUbicacion()">GPS</button>
+  <button class="sos-btn" onclick="toggleSOS(true)">SOS</button>
+</div>
+
+<div id="modal-lista" class="modal-bg" onclick="if(event.target===this)toggleLista(false)">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="margin:0;font-size:16px;color:#0f172a;">&#128203; Resumen de Reportes</h2>
+      <button onclick="toggleLista(false)" style="border:none;background:none;font-size:18px;cursor:pointer;">&#10005;</button>
+    </div>
+    <div id="lista-contenido"></div>
+  </div>
+</div>
+
+<div id="modal-sos" class="modal-bg" onclick="if(event.target===this)toggleSOS(false)">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="margin:0;font-size:16px;color:#0f172a;">&#128222; Emergencias Itaugu&aacute;</h2>
+      <button onclick="toggleSOS(false)" style="border:none;background:none;font-size:18px;cursor:pointer;">&#10005;</button>
+    </div>
+    <div class="sos-item">
+      <div><b>Bomberos (Central)</b><br><small style="color:#64748b;">L&iacute;nea directa 24 hs</small></div>
+      <a href="tel:132" class="sos-call">Llamar 132</a>
+    </div>
+    <div class="sos-item">
+      <div><b>Bomberos K-12 Itaugu&aacute;</b><br><small style="color:#64748b;">Guardia local</small></div>
+      <a href="tel:0994250868" class="sos-call">Llamar</a>
+    </div>
+    <div class="sos-item">
+      <div><b>ANDE (Cortes / Cables)</b><br><small style="color:#64748b;">Reclamos el&eacute;ctricos</small></div>
+      <a href="tel:160" class="sos-call">Llamar 160</a>
+    </div>
+    <div class="sos-item">
+      <div><b>ANDE WhatsApp</b><br><small style="color:#64748b;">0962 160 160</small></div>
+      <a id="wa-ande" href="#" target="_blank" class="sos-call" style="background:#16a34a;">WhatsApp</a>
+    </div>
+    <div class="sos-item">
+      <div><b>Polic&iacute;a Nacional</b><br><small style="color:#64748b;">Sistema de emergencias</small></div>
+      <a href="tel:emergency_services" class="sos-call">Llamar emergency services</a>
+    </div>
+    <div class="sos-item" style="border:none;">
+      <div><b>Municipalidad Itaugu&aacute;</b><br><small style="color:#64748b;">Obras y Tr&aacute;nsito</small></div>
+      <a href="tel:0973930101" class="sos-call">Llamar</a>
+    </div>
+  </div>
 </div>
 <script type="module">
+document.getElementById('wa-ande').href = ["https:", "", "wa" + ".me", "595962160160"].join("/");
+
 const fb = ["https:", "", "www" + ".gstatic" + ".com", "firebasejs", "10.12.2", ""].join("/");
 const { initializeApp } = await import(fb + "firebase-app.js");
 const fs = await import(fb + "firebase-firestore.js");
@@ -104,6 +188,43 @@ L.tileLayer(tileUrl, { attribution: '&copy; OpenStreetMap', maxZoom: 19 }).addTo
 let marcadores = {};
 let datosGuardados = [];
 let filtroActual = 'Todos';
+
+window.toggleSOS = function(abrir) {
+  document.getElementById('modal-sos').style.display = abrir ? 'flex' : 'none';
+};
+
+window.toggleLista = function(abrir) {
+  const modal = document.getElementById('modal-lista');
+  modal.style.display = abrir ? 'flex' : 'none';
+  if (abrir) renderizarLista();
+};
+
+window.verEnMapa = function(id, lat, lng) {
+  toggleLista(false);
+  map.flyTo(new L.LatLng(lat, lng), 17);
+  if (marcadores[id]) marcadores[id].openPopup();
+};
+
+function renderizarLista() {
+  const cont = document.getElementById('lista-contenido');
+  if (datosGuardados.length === 0) {
+    cont.innerHTML = '<p style="text-align:center;color:#64748b;font-size:13px;">A&uacute;n no hay reportes registrados.</p>';
+    return;
+  }
+  const ordenados = [...datosGuardados].sort((a, b) => (a.data.estado === 'Pendiente' ? -1 : 1));
+  cont.innerHTML = ordenados.map((item) => {
+    const r = item.data;
+    const color = r.estado === 'Pendiente' ? '#ef4444' : '#22c55e';
+    const extra = r.estado === 'Resuelto' ? `<br><small style="color:#16a34a;">Solucionado por ${r.resueltoPor}</small>` : '';
+    return `<div class="rep-card">` +
+      `<span class="rep-badge" style="background:${color};">${r.estado.toUpperCase()}</span>` +
+      `<div style="font-weight:bold;font-size:14px;color:#0f172a;">${r.tipo}</div>` +
+      `<div style="font-size:12px;color:#334155;margin:3px 0;">${r.descripcion}</div>` +
+      `<small style="color:#64748b;">Reportado por: ${r.autor}</small>${extra}<br>` +
+      `<button class="btn-ver" onclick="verEnMapa('${item.id}', ${r.lat}, ${r.lng})">Ver en mapa</button>` +
+      `</div>`;
+  }).join('');
+}
 
 function dibujarMapa() {
   Object.values(marcadores).forEach(m => map.removeLayer(m));
@@ -144,6 +265,7 @@ function dibujarMapa() {
 
   document.getElementById('count-pend').textContent = pendientes;
   document.getElementById('count-res').textContent = resueltos;
+  if (document.getElementById('modal-lista').style.display === 'flex') renderizarLista();
 }
 
 onSnapshot(reportesRef, (snapshot) => {
@@ -177,7 +299,7 @@ map.on('click', function(e) {
     `<h3 style="margin:0 0 8px;font-size:14px;">Nuevo Reporte</h3>` +
     `<select id="tipo">` +
     `<option value="Sin luz / Corte ANDE">Sin luz / Corte ANDE</option>` +
-    `<option value="Sin agua / Ca&ntilde;o roto">Sin agua / Ca&ntilde;o roto</option>` +
+    `<option value="Sin agua / Junta de Saneamiento">Sin agua / Junta de Saneamiento</option>` +
     `<option value="&Aacute;rbol o cable ca&iacute;do">&Aacute;rbol o cable ca&iacute;do</option>` +
     `<option value="Calle bloqueada / Bache">Calle bloqueada / Bache</option>` +
     `<option value="Basural / Espacio p&uacute;blico">Basural / Espacio p&uacute;blico</option>` +
